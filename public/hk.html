@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Housekeeping – Today’s Rooms</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #111827;
+      color: white;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .container {
+      padding: 10px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .hidden {
+      display: none;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    input, select {
+      padding: 8px;
+      margin-bottom: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    button {
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      border-radius: 999px;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      padding: 10px 18px;
+      width: 100%;
+    }
+    .btn-logout {
+      background: #b91c1c;
+      color: white;
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .status-VD { background: #dcfce7; color: #166534; }
+    .status-VC { background: #dbeafe; color: #1d4ed8; }
+    .status-OC { background: #fee2e2; color: #b91c1c; }
+    .status-OD { background: #e5e7eb; color: #374151; }
+    .status-OOO { background: #fef3c7; color: #92400e; }
+    .status-OOS { background: #f3e8ff; color: #6b21a8; }
+
+    .room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .room-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .room-sub {
+      font-size: 12px;
+      color: #4b5563;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .btn-status {
+      padding: 10px 6px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .btn-vc { background: #22c55e; color:#064e3b; }
+    .btn-vd { background: #f97316; color:#7c2d12; }
+    .btn-oc { background: #f97373; color:#7f1d1d; }
+    .btn-od { background: #e5e7eb; color:#111827; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .small-text {
+      font-size: 12px;
+      color: #4b5563;
+    }
+    .badge {
+      display:inline-block;
+      padding: 2px 8px;
+      border-radius:999px;
+      font-size:12px;
+      background:#e5e7eb;
+      color:#374151;
+      margin-right: 4px;
+    }
+    .msg {
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .filter-row {
+      display:flex;
+      justify-content: space-between;
+      align-items:flex-end;
+      gap:8px;
+      margin:6px 0 8px 0;
+      flex-wrap:wrap;
+    }
+    .chip-group {
+      display:flex;
+      gap:4px;
+    }
+    .chip-btn {
+      padding:6px 10px;
+      border-radius:999px;
+      background:#e5e7eb;
+      color:#374151;
+      font-size:13px;
+    }
+    .chip-btn.active {
+      background:#2563eb;
+      color:white;
+      font-weight:bold;
+    }
+    .floor-filter label {
+      font-size:12px;
+      margin-bottom:2px;
+    }
+    .floor-filter select {
+      font-size:13px;
+      padding:6px;
+      margin-bottom:0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Housekeeping – Today</h2>
+  </header>
+
+  <div class="container">
+
+    <!-- LOGIN CARD -->
+    <div id="loginCard" class="card">
+      <h3 style="margin-top:0;">Login</h3>
+      <label for="username">Username</label>
+      <input id="username" type="text" autocomplete="username" />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" />
+
+      <button id="loginBtn" class="btn-primary">Login</button>
+      <p id="loginMessage" class="msg" style="color:red;"></p>
+    </div>
+
+    <!-- HK CARD -->
+    <div id="hkCard" class="card hidden">
+      <div class="top-bar">
+        <div>
+          <div id="welcomeText" style="font-size:14px;"></div>
+          <div id="summaryText" class="small-text"></div>
+        </div>
+        <div>
+          <button id="refreshBtn" class="btn-primary" style="padding:6px 10px; font-size:13px; width:auto;">Refresh</button>
+          <button id="logoutBtn" class="btn-logout" type="button" style="margin-left:4px;">Logout</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="chip-group">
+          <button id="filterDirtyBtn" class="chip-btn active" type="button">Dirty only</button>
+          <button id="filterAllBtn" class="chip-btn" type="button">All rooms</button>
+        </div>
+        <div class="floor-filter">
+          <label for="floorSelect">Floor</label>
+          <select id="floorSelect">
+            <option value="">All floors</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="small-text">
+        Tap a status button to update the room.
+      </p>
+      <p id="roomsMessage" class="msg" style="color:red;"></p>
+
+      <div id="roomsList">
+        <!-- Room cards go here -->
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let authToken = null;
+    let currentUser = null;
+    let roomsCache = [];
+    let showDirtyOnly = true;
+    let selectedFloor = '';
+
+    const loginCard = document.getElementById('loginCard');
+    const hkCard = document.getElementById('hkCard');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginMessage = document.getElementById('loginMessage');
+    const roomsMessage = document.getElementById('roomsMessage');
+    const roomsList = document.getElementById('roomsList');
+    const welcomeText = document.getElementById('welcomeText');
+    const summaryText = document.getElementById('summaryText');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const filterDirtyBtn = document.getElementById('filterDirtyBtn');
+    const filterAllBtn = document.getElementById('filterAllBtn');
+    const floorSelect = document.getElementById('floorSelect');
+
+    loginBtn.addEventListener('click', doLogin);
+    refreshBtn.addEventListener('click', loadRooms);
+    logoutBtn.addEventListener('click', () => {
+      authToken = null;
+      currentUser = null;
+      roomsCache = [];
+      roomsList.innerHTML = '';
+      roomsMessage.textContent = '';
+      summaryText.innerHTML = '';
+      loginMessage.textContent = '';
+      document.getElementById('password').value = '';
+      hkCard.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+    });
+
+    filterDirtyBtn.addEventListener('click', () => {
+      showDirtyOnly = true;
+      filterDirtyBtn.classList.add('active');
+      filterAllBtn.classList.remove('active');
+      renderRoomsList();
+    });
+
+    filterAllBtn.addEventListener('click', () => {
+      showDirtyOnly = false;
+      filterAllBtn.classList.add('active');
+      filterDirtyBtn.classList.remove('active');
+      renderRoomsList();
+    });
+
+    floorSelect.addEventListener('change', () => {
+      selectedFloor = floorSelect.value;
+      renderRoomsList();
+    });
+
+    async function doLogin() {
+      loginMessage.textContent = '';
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      if (!username || !password) {
+        loginMessage.textContent = 'Enter username and password.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          loginMessage.textContent = data.error || 'Login failed';
+          return;
+        }
+
+        authToken = data.token;
+        currentUser = data.user;
+
+        welcomeText.textContent = `Hi ${currentUser.username}`;
+        loginCard.classList.add('hidden');
+        hkCard.classList.remove('hidden');
+        loadRooms();
+      } catch (err) {
+        console.error('Login error', err);
+        loginMessage.textContent = 'Error contacting server.';
+      }
+    }
+
+    async function loadRooms() {
+      if (!authToken) {
+        roomsMessage.textContent = 'Not logged in.';
+        return;
+      }
+      roomsMessage.textContent = '';
+      roomsList.innerHTML = '';
+      roomsCache = [];
+
+      try {
+        const res = await fetch('/rooms', {
+          headers: {
+            'Authorization': 'Bearer ' + authToken
+          }
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          roomsMessage.textContent = data.error || 'Error loading rooms';
+          return;
+        }
+
+        const rooms = await res.json();
+        roomsCache = rooms;
+
+        // Summary & dirty counts on ALL rooms
+        const counts = { VD:0, VC:0, OC:0, OD:0, OOO:0, OOS:0 };
+        for (const r of rooms) {
+          const code = (r.current_status || '').toUpperCase();
+          if (counts[code] !== undefined) counts[code]++;
+        }
+        const dirtyTotal = counts.VD + counts.OD;
+
+        summaryText.innerHTML = `
+          <span class="badge">VD: ${counts.VD}</span>
+          <span class="badge">OD: ${counts.OD}</span>
+          <span class="badge">Dirty: ${dirtyTotal}</span>
+          <span class="badge">Rooms: ${rooms.length}</span>
+        `;
+
+        // Populate floor dropdown
+        populateFloorFilter();
+
+        // Render list based on current filters
+        renderRoomsList();
+
+      } catch (err) {
+        console.error('Rooms load error', err);
+        roomsMessage.textContent = 'Error contacting server.';
+      }
+    }
+
+    function populateFloorFilter() {
+      const previous = selectedFloor;
+      floorSelect.innerHTML = '<option value="">All floors</option>';
+
+      if (!roomsCache || roomsCache.length === 0) {
+        selectedFloor = '';
+        return;
+      }
+
+      const floorSet = new Set();
+      for (const r of roomsCache) {
+        if (r.floor !== null && r.floor !== undefined) {
+          floorSet.add(r.floor);
+        }
+      }
+      const floors = Array.from(floorSet).sort((a,b) => a - b);
+
+      for (const f of floors) {
+        const opt = document.createElement('option');
+        opt.value = String(f);
+        opt.textContent = 'Floor ' + f;
+        floorSelect.appendChild(opt);
+      }
+
+      if (previous && floors.includes(Number(previous))) {
+        selectedFloor = previous;
+        floorSelect.value = previous;
+      } else {
+        selectedFloor = '';
+        floorSelect.value = '';
+      }
+    }
+
+    function renderRoomsList() {
+      roomsList.innerHTML = '';
+
+      if (!roomsCache || roomsCache.length === 0) {
+        roomsList.innerHTML = '<p class="small-text">No rooms found.</p>';
+        return;
+      }
+
+      let list = roomsCache.slice();
+
+      if (showDirtyOnly) {
+        list = list.filter(r => {
+          const code = (r.current_status || '').toUpperCase();
+          return code === 'VD' || code === 'OD';
+        });
+      }
+
+      if (selectedFloor !== '') {
+        const floorNum = Number(selectedFloor);
+        list = list.filter(r => r.floor === floorNum);
+      }
+
+      if (list.length === 0) {
+        const text = showDirtyOnly
+          ? 'No matching dirty rooms for this filter.'
+          : 'No rooms match this filter.';
+        roomsList.innerHTML = `<p class="small-text">${text}</p>`;
+        return;
+      }
+
+      for (const room of list) {
+        addRoomCard(room);
+      }
+    }
+
+    function addRoomCard(room) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const statusCode = (room.current_status || '').toUpperCase();
+      const statusClass = 'status-' + statusCode;
+
+      const typeText = room.room_type ? room.room_type : '';
+      const floorText = (room.floor !== null && room.floor !== undefined) ? `Floor ${room.floor}` : '';
+      const extra = [typeText, floorText].filter(Boolean).join(' · ');
+
+      card.innerHTML = `
+        <div class="room-header">
+          <div>
+            <div class="room-title">${room.room_number}</div>
+            <div class="room-sub">${extra}</div>
+          </div>
+          <div>
+            <span class="status-pill ${statusClass}">${statusCode}</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-status btn-vc" onclick="setRoomStatus(${room.id}, 'VC')">Set VC (Clean)</button>
+          <button class="btn-status btn-vd" onclick="setRoomStatus(${room.id}, 'VD')">Set VD (Dirty)</button>
+          <button class="btn-status btn-oc" onclick="setRoomStatus(${room.id}, 'OC')">Set OC</button>
+          <button class="btn-status btn-od" onclick="setRoomStatus(${room.id}, 'OD')">Set OD</button>
+        </div>
+      `;
+
+      roomsList.appendChild(card);
+    }
+
+    async function setRoomStatus(roomId, newStatus) {
+      if (!authToken) {
+        alert('Not logged in.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/rooms/${roomId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + authToken
+          },
+          body: JSON.stringify({
+            newStatus,
+            isInspected: null,
+            note: 'Updated from HK mobile screen'
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          alert(data.error || 'Error updating room');
+          return;
+        }
+
+        await loadRooms();
+      } catch (err) {
+        console.error('Update room error', err);
+        alert('Error contacting server.');
+      }
+    }
+
+    window.setRoomStatus = setRoomStatus;
+  </script>
+</body>
+</html>

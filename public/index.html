@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Area - Hotel HK</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f3f4f6;
+    }
+
+    header {
+      padding: 12px 16px;
+      background: #2563eb;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    header small {
+      font-size: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      background: #e5e7eb;
+      padding: 8px 16px 0 16px;
+    }
+
+    .tab {
+      padding: 8px 16px;
+      margin-right: 8px;
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+      background: #d1d5db;
+      font-size: 14px;
+    }
+
+    .tab.active {
+      background: #ffffff;
+      font-weight: bold;
+    }
+
+    .content {
+      padding: 16px;
+      background: white;
+      min-height: calc(100vh - 90px);
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: white;
+    }
+
+    th,
+    td {
+      border: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f9fafb;
+      text-align: left;
+      position: relative;
+      /* for resizer */
+      white-space: nowrap;
+    }
+
+    .status {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .status.VD {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .status.VC {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status.OC {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status.OOO {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    /* Legend styling */
+    .status-legend {
+      margin-top: 4px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-legend-label {
+      font-weight: bold;
+      margin-right: 4px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Room map styling */
+    .room-map {
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .floor-row {
+      display: flex;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .floor-label {
+      width: 55px;
+      color: #4b5563;
+    }
+
+    .floor-rooms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    .room-box {
+      min-width: 30px;
+      text-align: center;
+      padding: 2px 4px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 3fr 1fr;
+      grid-gap: 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 16px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .form-group {
+      margin-bottom: 8px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px 6px;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .btn-secondary {
+      background: #6b7280;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .error {
+      color: #b91c1c;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .success {
+      color: #166534;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .mt8 {
+      margin-top: 8px;
+    }
+
+    .mt16 {
+      margin-top: 16px;
+    }
+
+    .right {
+      text-align: right;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      font-size: 11px;
+      background: #f9fafb;
+      padding: 8px;
+      border-radius: 4px;
+      max-height: 300px;
+      overflow: auto;
+    }
+
+    /* column resize handle */
+    .col-resizer {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 5px;
+      height: 100%;
+      cursor: col-resize;
+      user-select: none;
+    }
+
+    #insp-room-status-badge {
+      font-size: 28px;
+      /* Approx 2.5x - 3x normal size */
+      padding: 6px 16px;
+      margin-left: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>Admin Area</h1>
+      <small id="user-info"></small>
+    </div>
+    <button class="btn-secondary" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="rooms" onclick="switchTab('rooms')">
+      Rooms
+    </div>
+    <div class="tab" data-tab="tasks" onclick="switchTab('tasks')">
+      Tasks
+    </div>
+    <div class="tab" data-tab="reports" onclick="switchTab('reports')">
+      Reports
+    </div>
+    <div class="tab" data-tab="users" onclick="switchTab('users')">
+      Users
+    </div>
+    <div class="tab" data-tab="audit" onclick="switchTab('audit')">
+      Audit
+    </div>
+  </div>
+
+  <!-- ROOMS TAB -->
+  <div id="tab-rooms" class="content">
+    <div class="layout">
+      <!-- Rooms list -->
+      <div class="card">
+        <h2>Rooms Overview</h2>
+
+        <!-- Legend -->
+        <div class="status-legend">
+          <span class="status-legend-label">Legend:</span>
+          <span class="legend-item">
+            <span class="status VD">VD</span> Vacant Dirty
+          </span>
+          <span class="legend-item">
+            <span class="status VC">VC</span> Vacant Clean
+          </span>
+          <span class="legend-item">
+            <span class="status OC">OC</span> Occupied Dirty
+          </span>
+          <span class="legend-item">
+            <span class="status OOO">OOO</span> Out of Order
+          </span>
+        </div>
+
+        <!-- Summary text -->
+        <div class="small" id="room-summary"></div>
+
+        <!-- Visual room map -->
+        <div id="room-map" class="room-map"></div>
+
+        <div class="right mt8">
+          <button class="btn-primary" onclick="loadRooms()">Refresh Rooms</button>
+        </div>
+
+        <div id="rooms-error" class="error mt8"></div>
+
+        <table class="mt8" id="rooms-table">
+          <thead>
+            <tr>
+              <th>Room #</th>
+              <th>Floor</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Inspected</th>
+              <th>Notes</th>
+              <th>Status Action</th>
+              <th>Edit</th>
+            </tr>
+          </thead>
+          <tbody id="rooms-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Add / Edit Room -->
+      <div class="card">
+        <h2>Add / Edit Room</h2>
+
+        <div class="form-group">
+          <label for="editRoomId">Room ID (read-only)</label>
+          <input id="editRoomId" type="text" disabled />
+        </div>
+
+        <div class="form-group">
+          <label for="editRoomNumber">Room #</label>
+          <input id="editRoomNumber" type="text" />
+        </div>
+
+        <div class="form-group">
+          <label for="editRoomFloor">Floor</label>
+          <input id="editRoomFloor" type="number" />
+        </div>
+
+        <div class="form-group">
+          <label for="editRoomType">Type</label>
+          <input id="editRoomType" type="text" />
+        </div>
+
+        <div class="form-group">
+          <label for="editRoomStatus">Status</label>
+          <select id="editRoomStatus">
+            <option value="VD">VD</option>
+            <option value="VC">VC</option>
+            <option value="OC">OC</option>
+            <option value="OOO">OOO</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="editRoomInspected">Inspected</label>
+          <select id="editRoomInspected">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="editRoomNote">Notes</label>
+          <textarea id="editRoomNote" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="editRoomComments">Comments (internal)</label>
+          <textarea id="editRoomComments" rows="2"></textarea>
+        </div>
+
+        <div class="mt8">
+          <button class="btn-primary" onclick="saveRoom()">Save Room</button>
+          <button class="btn-secondary" onclick="clearRoomForm()">Clear</button>
+        </div>
+
+        <div id="room-form-msg" class="mt8"></div>
+
+        <div class="small mt16">
+          • Add new rooms or edit details<br />
+          • Status changes (VD/VC/OC/OOO) also available directly from table
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASKS TAB -->
+  <div id="tab-tasks" class="content" style="display: none">
+    <!-- View 1: Start Inspection -->
+    <div id="inspection-start" class="card" style="max-width: 500px; margin: 0 auto; text-align: center;">
+      <div style="font-size: 48px; color: #1e3a8a; margin-bottom: 16px;">
+        <!-- Icon placeholder -->
+        <span>🏨</span>
+      </div>
+      <h2>Room Inspection</h2>
+      <p class="small" style="margin-bottom: 24px;">Enter the room number to begin a new inspection.</p>
+
+      <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 24px;">
+        <input type="number" id="insp-room-input" placeholder="e.g. 101"
+          style="width: 150px; padding: 10px; font-size: 16px;">
+        <button class="btn-primary" onclick="startInspection()" style="padding: 10px 20px; font-size: 16px;">Start
+          &rarr;</button>
+      </div>
+    </div>
+
+    <!-- View 2: Inspection Form -->
+    <div id="inspection-form" class="card" style="display: none; max-width: 600px; margin: 0 auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <button class="btn-secondary" onclick="cancelInspection()">&larr; Back</button>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <h2 style="margin: 0;">Room <span id="insp-room-display"></span></h2>
+          <span id="insp-room-status-badge" class="status"></span>
+        </div>
+        <div style="width: 60px;"></div> <!-- spacer -->
+      </div>
+
+      <div class="form-group">
+        <label style="font-weight: bold; margin-bottom: 8px;">Photos</label>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px; justify-content: center;">
+          <!-- Hidden file input -->
+          <input type="file" id="insp-photos-input" multiple accept="image/*" style="display: none;"
+            onchange="handleFileSelect(this)">
+
+          <button class="btn-primary" onclick="triggerPhotoUpload()">📷 Take Photo / Upload</button>
+        </div>
+
+        <!-- Preview Container -->
+        <div id="insp-photos-preview"
+          style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 80px; align-items: center; border: 2px dashed #d1d5db; border-radius: 8px; padding: 12px; background: #f9fafb;">
+          <span style="color: #6b7280;">No photos added yet</span>
+        </div>
+      </div>
+
+      <div class="form-group mt16">
+        <label style="font-weight: bold; margin-bottom: 8px;">General Room Notes</label>
+        <textarea id="insp-notes" rows="5"
+          placeholder="Describe the condition of the room, work done, or any issues found..."
+          style="font-size: 14px; padding: 12px;"></textarea>
+      </div>
+
+      <div class="form-group mt16">
+        <label style="font-weight: bold; margin-bottom: 8px;">Update Room Status</label>
+        <select id="insp-room-status" style="width: 100%; padding: 10px; font-size: 14px;">
+          <option value="VD">VD (Vacant Dirty)</option>
+          <option value="VC">VC (Vacant Clean)</option>
+          <option value="OC">OC (Occupied Dirty)</option>
+          <option value="OOO">OOO (Out of Order)</option>
+        </select>
+      </div>
+
+      <div class="mt16" style="text-align: center;">
+        <button class="btn-secondary" onclick="saveInspection(false)"
+          style="display: block; width: 100%; margin-bottom: 8px; padding: 12px;">💾 Save, Update & Continue</button>
+        <button class="btn-primary" onclick="saveInspection(true)"
+          style="display: block; width: 100%; padding: 12px;">💾 Save & Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS TAB -->
+  <div id="tab-reports" class="content" style="display: none">
+    <!-- View 1: List -->
+    <div id="reports-list">
+      <div class="card">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <h2>Recent Inspections</h2>
+
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <input type="text" id="rpt-search-room" placeholder="Room #" style="width: 80px; padding: 6px;">
+            <input type="date" id="rpt-search-start" style="padding: 6px;">
+            <span style="color: #6b7280;">to</span>
+            <input type="date" id="rpt-search-end" style="padding: 6px;">
+            <button class="btn-primary" onclick="loadReports()">Search</button>
+            <button class="btn-secondary" onclick="clearReportFilters()">Clear</button>
+            <button class="btn-secondary" onclick="loadReports()">Refresh</button>
+          </div>
+        </div>
+        <table id="reports-table" class="resizable-table">
+          <thead>
+            <tr>
+              <th>Room</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Inspector</th>
+              <th>Notes</th>
+              <th>Photos</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="reports-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- View 2: Detail -->
+    <div id="reports-detail" class="card" style="display: none; max-width: 800px; margin: 0 auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <button class="btn-secondary" onclick="closeReportDetail()">&larr; Back to Reports</button>
+        <h2 style="margin: 0;">Inspection Details</h2>
+        <div style="width: 100px;"></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div>
+          <strong>Room:</strong> <span id="rpt-room"></span><br>
+          <strong>Date:</strong> <span id="rpt-date"></span><br>
+          <strong>Inspector:</strong> <span id="rpt-user"></span>
+        </div>
+        <div>
+          <strong>Status Set:</strong> <span id="rpt-status" class="status"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <strong>Notes:</strong>
+        <div id="rpt-notes"
+          style="background: #f9fafb; padding: 12px; border-radius: 4px; margin-top: 4px; white-space: pre-wrap;"></div>
+      </div>
+
+      <div class="form-group mt16">
+        <strong>Photos:</strong>
+        <div id="rpt-photos" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
+          <!-- Photos injected here -->
+        </div>
+      </div>
+
+      <div style="margin-top: 24px; text-align: center;">
+        <button class="btn-secondary" onclick="closeReportDetail()" style="width: 200px;">&larr; Back to
+          Reports</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS TAB -->
+  <div id="tab-users" class="content" style="display: none">
+    <div class="layout">
+      <div class="card">
+        <h2>Users</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Active</th>
+              <th>Created</th>
+              <th>Edit</th>
+            </tr>
+          </thead>
+          <tbody id="users-body"></tbody>
+        </table>
+        <div id="users-error" class="error mt8"></div>
+      </div>
+
+      <!-- Edit Inspection Modal -->
+      <div id="edit-inspection-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+          <h3>Edit Inspection</h3>
+          <input type="hidden" id="edit-insp-id">
+          <label>Status:</label>
+          <select id="edit-insp-status" style="width: 100%; margin-bottom: 10px; padding: 8px;">
+            <option value="VD">VD</option>
+            <option value="VC">VC</option>
+            <option value="OC">OC</option>
+            <option value="OOO">OOO</option>
+          </select>
+          <label>Notes:</label>
+          <textarea id="edit-insp-notes" rows="4" style="width: 100%; margin-bottom: 10px; padding: 8px;"></textarea>
+          <div style="text-align: right;">
+            <button class="btn-secondary" onclick="closeEditInspectionModal()">Cancel</button>
+            <button class="btn-primary" onclick="submitEditInspection()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Add / Edit User</h2>
+
+        <div class="form-group">
+          <label for="userId">User ID (read-only)</label>
+          <input id="userId" type="text" disabled />
+        </div>
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" type="text" />
+        </div>
+
+        <div class="form-group">
+          <label for="role">Role</label>
+          <select id="role">
+            <option value="ADMIN">ADMIN</option>
+            <option value="MANAGER">MANAGER</option>
+            <option value="STAFF">STAFF</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input id="isActive" type="checkbox" checked /> Active
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="userPassword">Password (for new user)</label>
+          <input id="userPassword" type="password" />
+        </div>
+
+        <div class="form-group">
+          <label for="userPassword2">Confirm Password</label>
+          <input id="userPassword2" type="password" />
+        </div>
+
+        <div class="mt8">
+          <button class="btn-primary" onclick="saveUser()">Save User</button>
+          <button class="btn-secondary" onclick="clearUserForm()">Clear</button>
+        </div>
+
+        <hr class="mt16" />
+
+        <div class="form-group">
+          <label for="resetPassword">Set / Reset Password (selected user)</label>
+          <input id="resetPassword" type="password" />
+        </div>
+
+        <div class="form-group">
+          <label for="resetPassword2">Confirm Reset Password</label>
+          <input id="resetPassword2" type="password" />
+        </div>
+
+        <div class="mt8">
+          <button class="btn-primary" onclick="setUserPassword()">
+            Update Password
+          </button>
+        </div>
+
+        <div id="user-form-msg" class="mt8"></div>
+
+        <div class="small mt16">
+          • Leave the password fields blank when editing a user if you do not
+          want to change their password.<br />
+          • Only ADMIN / MANAGER can manage other users (server will enforce
+          permissions).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIT TAB -->
+  <div id="tab-audit" class="content" style="display: none">
+    <div class="card">
+      <h2>Login Audit</h2>
+      <pre id="audit-log"></pre>
+    </div>
+  </div>
+
+  <script>
+    const BASE_URL = ""; // same origin as API
+    let roomsCache = [];
+    let usersCache = [];
+    const COL_WIDTH_KEY = "rooms_table_column_widths";
+
+    function getToken() {
+      return localStorage.getItem("token");
+    }
+
+    function getUser() {
+      const raw = localStorage.getItem("user");
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "/login.html";
+    }
+
+    function switchTab(tab) {
+      document
+        .querySelectorAll(".tab")
+        .forEach((t) => t.classList.remove("active"));
+      document
+        .querySelector(`.tab[data-tab="${tab}"]`)
+        .classList.add("active");
+
+      document
+        .querySelectorAll('[id^="tab-"]')
+        .forEach((el) => (el.style.display = "none"));
+      document.getElementById("tab-" + tab).style.display = "block";
+
+      if (tab === "rooms") loadRooms();
+      if (tab === "tasks") loadRooms(); // Ensure cache is populated for validation
+      if (tab === "reports") loadReports();
+      if (tab === "users") loadUsers();
+      if (tab === "audit") loadAudit();
+    }
+
+    // ---------- REPORTS ----------
+
+    async function loadReports() {
+      document.getElementById('reports-list').style.display = 'block';
+      document.getElementById('reports-detail').style.display = 'none';
+
+      const room = document.getElementById('rpt-search-room').value;
+      const start = document.getElementById('rpt-search-start').value;
+      const end = document.getElementById('rpt-search-end').value;
+
+      const params = new URLSearchParams({ limit: 100 });
+      if (room) params.append('room', room);
+      if (start) params.append('startDate', start);
+      if (end) params.append('endDate', end);
+
+      try {
+        const res = await apiFetch(`/inspections?${params.toString()}`);
+        const data = await res.json();
+
+        const tbody = document.getElementById('reports-body');
+        tbody.innerHTML = '';
+
+        if (!Array.isArray(data) || data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">No inspections found.</td></tr>';
+          return;
+        }
+
+        data.forEach(getRow => {
+          const tr = document.createElement('tr');
+          const dateStr = new Date(getRow.created_at).toLocaleString();
+          const notePreview = getRow.notes ? (getRow.notes.substring(0, 30) + (getRow.notes.length > 30 ? '...' : '')) : '-';
+          const photoCount = getRow.photos ? getRow.photos.length : 0;
+
+          // Role check for actions
+          let actionButtons = `<button class="btn-primary" style="padding: 4px 8px; font-size: 11px;" onclick='showReportDetail(${JSON.stringify(getRow)})'>View</button>`;
+
+          const currentUser = getUser(); // Assuming getUser() returns the current user object
+          if (currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'MANAGER')) {
+            actionButtons += ` <button class="btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick='openEditInspection(${JSON.stringify(getRow)})'>Edit</button>`;
+            actionButtons += ` <button class="btn-secondary" style="padding: 4px 8px; font-size: 11px; background-color: #ef4444; color: white;" onclick='deleteInspection(${getRow.id})'>Delete</button>`;
+          }
+
+          tr.innerHTML = `
+                    <td><strong>${getRow.room_number}</strong></td>
+                    <td>${dateStr}</td>
+                    <td><span class="status ${getRow.status}">${getRow.status}</span></td>
+                    <td>${getRow.inspector_username || 'Unknown'}</td>
+                    <td>${notePreview}</td>
+                    <td>${photoCount > 0 ? '📷 ' + photoCount : '-'}</td>
+                    <td>${actionButtons}</td>
+                `;
+          tbody.appendChild(tr);
+        });
+
+        // Re-apply resizing after loading data (though headers don't change, good practice)
+        makeTableResizable('reports-table');
+
+      } catch (e) {
+        console.error(e);
+        alert('Error loading reports');
+      }
+    }
+
+    function clearReportFilters() {
+      document.getElementById('rpt-search-room').value = '';
+      document.getElementById('rpt-search-start').value = '';
+      document.getElementById('rpt-search-end').value = '';
+      loadReports();
+    }
+
+    function showReportDetail(data) {
+      document.getElementById('reports-list').style.display = 'none';
+      document.getElementById('reports-detail').style.display = 'block';
+
+      document.getElementById('rpt-room').textContent = data.room_number;
+      document.getElementById('rpt-date').textContent = new Date(data.created_at).toLocaleString();
+      document.getElementById('rpt-user').textContent = data.inspector_username || 'Unknown';
+
+      const statusSpan = document.getElementById('rpt-status');
+      statusSpan.textContent = data.status;
+      statusSpan.className = 'status ' + data.status;
+
+      document.getElementById('rpt-notes').textContent = data.notes || 'No notes.';
+
+      const photoContainer = document.getElementById('rpt-photos');
+      photoContainer.innerHTML = '';
+
+      if (data.photos && data.photos.length > 0) {
+        data.photos.forEach(url => {
+          const img = document.createElement('img');
+          img.src = url; // Relative path handled by browser
+          img.style.maxWidth = '100%';
+          img.style.maxHeight = '300px';
+          img.style.borderRadius = '8px';
+          img.style.border = '1px solid #e5e7eb';
+          img.style.cursor = 'pointer';
+          img.onclick = () => window.open(url, '_blank'); // Open full size
+          photoContainer.appendChild(img);
+        });
+      } else {
+        photoContainer.innerHTML = '<span style="color: #6b7280;">No photos attached.</span>';
+      }
+    }
+
+    function closeReportDetail() {
+      document.getElementById('reports-detail').style.display = 'none';
+      document.getElementById('reports-list').style.display = 'block';
+    }
+
+    async function deleteInspection(id) {
+      if (!confirm('Are you sure you want to delete this inspection record?')) return;
+
+      try {
+        const res = await apiFetch(`/inspections/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          alert('Inspection deleted');
+          loadReports(); // Refresh list
+        } else {
+          const data = await res.json();
+          alert('Error deleting: ' + data.error);
+        }
+      } catch (e) {
+        console.error(e);
+        alert('Error deleting inspection');
+      }
+    }
+
+    function openEditInspection(data) {
+      document.getElementById('edit-inspection-modal').style.display = 'flex';
+      document.getElementById('edit-insp-id').value = data.id;
+      document.getElementById('edit-insp-status').value = data.status || 'VD';
+      document.getElementById('edit-insp-notes').value = data.notes || '';
+    }
+
+    function closeEditInspectionModal() {
+      document.getElementById('edit-inspection-modal').style.display = 'none';
+    }
+
+    async function submitEditInspection() {
+      const id = document.getElementById('edit-insp-id').value;
+      const status = document.getElementById('edit-insp-status').value;
+      const notes = document.getElementById('edit-insp-notes').value;
+
+      try {
+        const res = await apiFetch(`/inspections/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ status, notes })
+        });
+
+        if (res.ok) {
+          alert('Inspection updated');
+          closeEditInspectionModal();
+          loadReports();
+        } else {
+          const data = await res.json();
+          alert('Error updating: ' + data.error);
+        }
+      } catch (e) {
+        console.error(e);
+        alert('Error updating inspection');
+      }
+    }
+
+    async function apiFetch(path, options = {}) {
+      const token = getToken();
+      const headers = options.headers || {};
+      if (token) {
+        headers["Authorization"] = "Bearer " + token;
+      }
+      headers["Content-Type"] = "application/json";
+      return fetch(BASE_URL + path, { ...options, headers });
+    }
+
+    // ---------- column resize helpers ----------
+    function loadSavedColumnWidths() {
+      try {
+        const raw = localStorage.getItem(COL_WIDTH_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveColumnWidths(widths) {
+      try {
+        localStorage.setItem(COL_WIDTH_KEY, JSON.stringify(widths));
+      } catch {
+        /* ignore */
+      }
+    }
+
+    function applyColumnWidths() {
+      const table = document.getElementById("rooms-table");
+      if (!table) return;
+      const widths = loadSavedColumnWidths();
+      if (!widths.length) return;
+
+      const ths = table.querySelectorAll("thead th");
+      ths.forEach((th, i) => {
+        if (widths[i]) {
+          th.style.width = widths[i] + "px";
+        }
+      });
+
+      const rows = table.querySelectorAll("tbody tr");
+      rows.forEach((row) => {
+        const cells = row.children;
+        widths.forEach((w, i) => {
+          if (w && cells[i]) {
+            cells[i].style.width = w + "px";
+          }
+        });
+      });
+    }
+
+    function makeTableResizable(tableId = 'rooms-table') {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+
+      const headers = table.querySelectorAll("th");
+
+      headers.forEach((th, index) => {
+        // avoid duplicate resizers
+        if (th.querySelector(".col-resizer")) return;
+
+        const resizer = document.createElement("div");
+        resizer.className = "col-resizer";
+        th.appendChild(resizer);
+
+        let startX;
+        let startWidth;
+
+        resizer.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          startX = e.pageX;
+          startWidth = th.offsetWidth;
+
+          function onMouseMove(ev) {
+            const dx = ev.pageX - startX;
+            const newWidth = Math.max(50, startWidth + dx);
+            th.style.width = newWidth + "px";
+
+            const rows = table.querySelectorAll("tbody tr");
+            rows.forEach((row) => {
+              if (row.children[index]) {
+                row.children[index].style.width = newWidth + "px";
+              }
+            });
+
+            const currentWidths = [];
+            table
+              .querySelectorAll("thead th")
+              .forEach((h) => currentWidths.push(h.offsetWidth));
+            saveColumnWidths(currentWidths);
+          }
+
+          function onMouseUp() {
+            document.removeEventListener("mousemove", onMouseMove);
+            document.removeEventListener("mouseup", onMouseUp);
+          }
+
+          document.addEventListener("mousemove", onMouseMove);
+          document.addEventListener("mouseup", onMouseUp);
+        });
+      });
+
+      applyColumnWidths();
+    }
+
+    // ---------- ROOMS ----------
+
+    // Inspection Logic
+    async function startInspection() {
+      const roomNum = document.getElementById('insp-room-input').value;
+      if (!roomNum) {
+        alert('Please enter a room number');
+        return;
+      }
+
+      // Validation: Check if room exists
+      const room = roomsCache.find(r => r.room_number === roomNum);
+      if (!room) {
+        alert('Room ' + roomNum + ' not found. Please check the room number.');
+        return;
+      }
+
+      // Populate form
+      document.getElementById('insp-room-display').textContent = roomNum;
+      document.getElementById('insp-room-display').dataset.roomId = room.id; // Store ID
+
+      const badge = document.getElementById('insp-room-status-badge');
+      badge.textContent = room.current_status || 'VD';
+      badge.className = 'status ' + (room.current_status || 'VD');
+
+      document.getElementById('insp-room-status').value = room.current_status || 'VD';
+
+      // Show form
+      document.getElementById('inspection-start').style.display = 'none';
+      document.getElementById('inspection-form').style.display = 'block';
+    }
+
+    // File Handling
+    function triggerPhotoUpload() {
+      document.getElementById('insp-photos-input').click();
+    }
+
+    let selectedFiles = [];
+
+    function handleFileSelect(input) {
+      const files = Array.from(input.files);
+      if (!files.length) return;
+
+      selectedFiles = [...selectedFiles, ...files];
+      renderPreview();
+    }
+
+    function renderPreview() {
+      const container = document.getElementById('insp-photos-preview');
+      container.innerHTML = '';
+
+      if (selectedFiles.length === 0) {
+        container.innerHTML = '<span style="color: #6b7280;">No photos added yet</span>';
+        return;
+      }
+
+      selectedFiles.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const div = document.createElement('div');
+          div.style.position = 'relative';
+          div.style.width = '80px';
+          div.style.height = '80px';
+
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.style.width = '100%';
+          img.style.height = '100%';
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '4px';
+
+          const removeBtn = document.createElement('button');
+          removeBtn.textContent = '×';
+          removeBtn.style.position = 'absolute';
+          removeBtn.style.top = '-5px';
+          removeBtn.style.right = '-5px';
+          removeBtn.style.backgroundColor = 'red';
+          removeBtn.style.color = 'white';
+          removeBtn.style.border = 'none';
+          removeBtn.style.borderRadius = '50%';
+          removeBtn.style.width = '18px';
+          removeBtn.style.height = '18px';
+          removeBtn.style.cursor = 'pointer';
+          removeBtn.style.fontSize = '12px';
+          removeBtn.style.lineHeight = '18px';
+          removeBtn.style.textAlign = 'center';
+          removeBtn.onclick = () => removeFile(index);
+
+          div.appendChild(img);
+          div.appendChild(removeBtn);
+          container.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      renderPreview();
+    }
+
+    function cancelInspection() {
+      document.getElementById('inspection-form').style.display = 'none';
+      document.getElementById('inspection-start').style.display = 'block';
+      document.getElementById('insp-room-input').value = '';
+      document.getElementById('insp-notes').value = '';
+      selectedFiles = []; // Clear files
+      renderPreview();
+    }
+
+    async function saveInspection(exit) {
+      const roomId = document.getElementById('insp-room-display').dataset.roomId;
+      const status = document.getElementById('insp-room-status').value;
+      const notes = document.getElementById('insp-notes').value;
+
+      if (!roomId) return;
+
+      try {
+        // 1. Update status
+        const resStatus = await apiFetch(`/rooms/${roomId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+        });
+
+        if (!resStatus.ok) {
+          const data = await resStatus.json();
+          alert('Error updating status: ' + (data.error || 'Unknown error'));
+          return;
+        }
+
+        // 2. Save inspection (Multipart)
+        const formData = new FormData();
+        formData.append('room_id', roomId);
+        formData.append('status', status);
+        formData.append('notes', notes);
+
+        selectedFiles.forEach(file => {
+          formData.append('photos', file);
+        });
+
+        // Use standard fetch for FormData (apiFetch sets Content-Type to JSON which we don't want here)
+        const token = getToken();
+        const headers = {};
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        const resInsp = await fetch(BASE_URL + '/inspections', {
+          method: 'POST',
+          body: formData,
+          headers: headers
+        });
+
+        if (!resInsp.ok) {
+          console.error('Failed to save inspection record');
+          const data = await resInsp.json().catch(() => ({}));
+          alert('Warning: Status updated, but failed to save inspection details (Notes/Photos). Error: ' + (data.error || resInsp.statusText));
+        } else {
+          alert('Inspection saved and status updated!');
+        }
+
+        // Refresh room list in background
+        await loadRooms();
+
+        if (exit) {
+          cancelInspection();
+        } else {
+          // Optional: reset form fields if staying
+          document.getElementById('insp-notes').value = '';
+          selectedFiles = [];
+          renderPreview();
+        }
+      } catch (e) {
+        console.error(e);
+        alert('Error saving inspection');
+      }
+    }
+
+    async function viewInspections(roomId, roomNum) {
+      try {
+        const res = await apiFetch(`/rooms/${roomId}/inspections`);
+        const data = await res.json();
+
+        if (!Array.isArray(data)) {
+          alert('Error loading history');
+          return;
+        }
+
+        let msg = `Inspection History for Room ${roomNum}:\n\n`;
+        if (data.length === 0) {
+          msg += "No inspections found.";
+        } else {
+          data.forEach(i => {
+            const date = new Date(i.created_at).toLocaleString();
+            msg += `[${date}] by ${i.inspector_username || 'Unknown'}\n`;
+            msg += `Status: ${i.status || 'N/A'}\n`;
+            msg += `Notes: ${i.notes || '-'}\n`;
+            if (i.photos && i.photos.length > 0) {
+              msg += `Photos: ${i.photos.length} attached (View in backend storage)\n`;
+            }
+            msg += `--------------------------------\n`;
+          });
+        }
+
+        alert(msg); // Check user preference? For now alert is easiest modal
+      } catch (e) {
+        console.error(e);
+        alert('Failed to load inspections');
+      }
+    }
+
+    function clearRoomForm() {
+      document.getElementById("editRoomId").value = "";
+      document.getElementById("editRoomNumber").value = "";
+      document.getElementById("editRoomFloor").value = "";
+      document.getElementById("editRoomType").value = "";
+      document.getElementById("editRoomStatus").value = "VD";
+      document.getElementById("editRoomInspected").value = "false";
+      document.getElementById("editRoomNote").value = "";
+      document.getElementById("editRoomComments").value = "";
+      document.getElementById("room-form-msg").innerHTML = "";
+    }
+
+    function buildRoomMap() {
+      const mapEl = document.getElementById("room-map");
+      if (!roomsCache.length) {
+        mapEl.innerHTML = "";
+        return;
+      }
+
+      const floors = {};
+      roomsCache.forEach((r) => {
+        if (!floors[r.floor]) floors[r.floor] = [];
+        floors[r.floor].push(r);
+      });
+
+      const floorNumbers = Object.keys(floors)
+        .map((n) => parseInt(n, 10))
+        .sort((a, b) => a - b);
+
+      let html = "";
+
+      floorNumbers.forEach((floor) => {
+        const rooms = floors[floor].slice().sort((a, b) => {
+          const aNum = parseInt(a.room_number, 10);
+          const bNum = parseInt(b.room_number, 10);
+          return aNum - bNum;
+        });
+
+        html += `<div class="floor-row"><div class="floor-label">Floor ${floor}</div><div class="floor-rooms">`;
+
+        rooms.forEach((room) => {
+          const statusClass = room.current_status || "VD";
+          html += `<span class="status room-box ${statusClass}">${room.room_number}</span>`;
+        });
+
+        html += `</div></div>`;
+      });
+
+      mapEl.innerHTML = html;
+    }
+
+    async function loadRooms() {
+      const tbody = document.getElementById("rooms-body");
+      const summaryEl = document.getElementById("room-summary");
+      const errorEl = document.getElementById("rooms-error");
+      tbody.innerHTML = "";
+      summaryEl.textContent = "";
+      errorEl.textContent = "";
+      document.getElementById("room-map").innerHTML = "";
+
+      try {
+        const res = await apiFetch("/rooms");
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorEl.textContent = data.error || "Error loading rooms";
+          return;
+        }
+
+        roomsCache = Array.isArray(data) ? data : [];
+
+        const counts = { VD: 0, VC: 0, OC: 0, OOO: 0 };
+        const dirtyList = [];
+
+        roomsCache.forEach((r) => {
+          if (counts[r.current_status] !== undefined) {
+            counts[r.current_status]++;
+          }
+          if (r.current_status === "VD" || r.current_status === "OC") {
+            dirtyList.push(r.room_number);
+          }
+        });
+
+        summaryEl.innerHTML =
+          `Room Status Summary<br>` +
+          `VD (Vacant Dirty): ${counts.VD} &nbsp; ` +
+          `VC (Vacant Clean): ${counts.VC} &nbsp; ` +
+          `OC (Occupied Dirty): ${counts.OC} &nbsp; ` +
+          `OOO (Out of Order): ${counts.OOO}<br>` +
+          `Dirty rooms (VD/OC): ${dirtyList.length}`;
+
+        buildRoomMap();
+
+        roomsCache.forEach((room) => {
+          const tr = document.createElement("tr");
+
+          tr.innerHTML = `
+              <td>${room.room_number}</td>
+              <td>${room.floor}</td>
+              <td>${room.room_type || ""}</td>
+              <td><span class="status ${room.current_status}">${room.current_status}</span></td>
+              <td>${room.inspected ? "Yes" : "No"}</td>
+              <td>${room.note ? room.note : ""}</td>
+
+              <td>
+                <select id="status-${room.id}">
+                  <option value="VD" ${room.current_status === "VD" ? "selected" : ""
+            }>VD</option>
+                  <option value="VC" ${room.current_status === "VC" ? "selected" : ""
+            }>VC</option>
+                  <option value="OC" ${room.current_status === "OC" ? "selected" : ""
+            }>OC</option>
+                  <option value="OOO" ${room.current_status === "OOO" ? "selected" : ""
+            }>OOO</option>
+                </select>
+                <button onclick="updateStatus(${room.id})">Update</button>
+              </td>
+
+              <td>
+                <button onclick="editRoom(${room.id})">Edit</button>
+              </td>
+            `;
+
+          tbody.appendChild(tr);
+        });
+
+        applyColumnWidths();
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = "Error loading rooms";
+      }
+    }
+
+    async function updateStatus(roomId) {
+      const select = document.getElementById("status-" + roomId);
+      if (!select) return;
+      const status = select.value;
+
+      try {
+        const res = await apiFetch(`/rooms/${roomId}/status`, {
+          method: "PATCH",
+          body: JSON.stringify({ status }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Error updating status");
+          return;
+        }
+        loadRooms();
+      } catch (err) {
+        console.error(err);
+        alert("Error updating status");
+      }
+    }
+
+    function editRoom(roomId) {
+      const room = roomsCache.find((r) => r.id === roomId);
+      if (!room) return;
+      document.getElementById("editRoomId").value = room.id || "";
+      document.getElementById("editRoomNumber").value =
+        room.room_number || "";
+      document.getElementById("editRoomFloor").value = room.floor || "";
+      document.getElementById("editRoomType").value = room.room_type || "";
+      document.getElementById("editRoomStatus").value =
+        room.current_status || "VD";
+      document.getElementById("editRoomInspected").value = room.inspected
+        ? "true"
+        : "false";
+      document.getElementById("editRoomNote").value = room.note || "";
+      document.getElementById("editRoomComments").value =
+        room.comments || "";
+    }
+
+    async function saveRoom() {
+      const id = document.getElementById("editRoomId").value.trim();
+      const room_number =
+        document.getElementById("editRoomNumber").value.trim();
+      const floor = parseInt(
+        document.getElementById("editRoomFloor").value.trim(),
+        10
+      );
+      const room_type =
+        document.getElementById("editRoomType").value.trim() || null;
+      const current_status =
+        document.getElementById("editRoomStatus").value || "VD";
+      const inspected =
+        document.getElementById("editRoomInspected").value === "true";
+      const note = document.getElementById("editRoomNote").value.trim() || null;
+      const comments =
+        document.getElementById("editRoomComments").value.trim() || null;
+
+      const msgEl = document.getElementById("room-form-msg");
+      msgEl.className = "";
+      msgEl.textContent = "";
+
+      if (!room_number || Number.isNaN(floor)) {
+        msgEl.className = "error";
+        msgEl.textContent = "Room # and Floor are required.";
+        return;
+      }
+
+      const payload = {
+        room_number,
+        floor,
+        room_type,
+        current_status,
+        inspected,
+        note,
+        comments,
+      };
+
+      try {
+        let res;
+        if (id) {
+          res = await apiFetch(`/rooms/${id}`, {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          });
+        } else {
+          res = await apiFetch("/rooms", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          msgEl.className = "error";
+          msgEl.textContent = data.error || "Error saving room";
+          return;
+        }
+
+        msgEl.className = "success";
+        msgEl.textContent = "Room saved.";
+        clearRoomForm();
+        loadRooms();
+      } catch (err) {
+        console.error(err);
+        msgEl.className = "error";
+        msgEl.textContent = "Error saving room";
+      }
+    }
+
+    // ---------- USERS ----------
+
+    function clearUserForm() {
+      document.getElementById("userId").value = "";
+      document.getElementById("username").value = "";
+      document.getElementById("role").value = "STAFF";
+      document.getElementById("isActive").checked = true;
+      document.getElementById("userPassword").value = "";
+      document.getElementById("userPassword2").value = "";
+      document.getElementById("resetPassword").value = "";
+      document.getElementById("resetPassword2").value = "";
+      const msgEl = document.getElementById("user-form-msg");
+      msgEl.className = "";
+      msgEl.textContent = "";
+    }
+
+    function editUser(id) {
+      const u = usersCache.find((x) => x.id === id);
+      if (!u) return;
+      document.getElementById("userId").value = u.id;
+      document.getElementById("username").value = u.username || "";
+      document.getElementById("role").value = u.role || "STAFF";
+      document.getElementById("isActive").checked = !!u.is_active;
+      document.getElementById("userPassword").value = "";
+      document.getElementById("userPassword2").value = "";
+      document.getElementById("resetPassword").value = "";
+      document.getElementById("resetPassword2").value = "";
+      const msgEl = document.getElementById("user-form-msg");
+      msgEl.className = "";
+      msgEl.textContent = `Editing user ${u.username}`;
+    }
+
+    async function saveUser() {
+      const id = document.getElementById("userId").value.trim();
+      const username = document.getElementById("username").value.trim();
+      const role = document.getElementById("role").value;
+      const is_active = document.getElementById("isActive").checked;
+      const password = document.getElementById("userPassword").value;
+      const password2 = document.getElementById("userPassword2").value;
+
+      const msgEl = document.getElementById("user-form-msg");
+      msgEl.className = "";
+      msgEl.textContent = "";
+
+      if (!username) {
+        msgEl.className = "error";
+        msgEl.textContent = "Username is required.";
+        return;
+      }
+
+      if (!id) {
+        // creating new user – password required
+        if (!password || !password2) {
+          msgEl.className = "error";
+          msgEl.textContent = "Password and confirmation are required.";
+          return;
+        }
+        if (password !== password2) {
+          msgEl.className = "error";
+          msgEl.textContent = "Passwords do not match.";
+          return;
+        }
+      } else {
+        // editing existing user – ignore password fields here
+        if (password || password2) {
+          msgEl.className = "error";
+          msgEl.textContent =
+            "Use the 'Update Password' section below to change password.";
+          return;
+        }
+      }
+
+      try {
+        let res;
+        if (!id) {
+          // create
+          res = await apiFetch("/users", {
+            method: "POST",
+            body: JSON.stringify({ username, role, is_active, password }),
+          });
+        } else {
+          // update basic info
+          res = await apiFetch(`/users/${id}`, {
+            method: "PUT",
+            body: JSON.stringify({ username, role, is_active }),
+          });
+        }
+
+        const data = await res.json();
+        if (!res.ok) {
+          msgEl.className = "error";
+          msgEl.textContent = data.error || "Error saving user";
+          return;
+        }
+
+        msgEl.className = "success";
+        msgEl.textContent = "User saved.";
+        document.getElementById("userPassword").value = "";
+        document.getElementById("userPassword2").value = "";
+        loadUsers();
+      } catch (err) {
+        console.error(err);
+        msgEl.className = "error";
+        msgEl.textContent = "Error saving user";
+      }
+    }
+
+    async function setUserPassword() {
+      const id = document.getElementById("userId").value.trim();
+      const pwd = document.getElementById("resetPassword").value;
+      const pwd2 = document.getElementById("resetPassword2").value;
+      const msgEl = document.getElementById("user-form-msg");
+      msgEl.className = "";
+      msgEl.textContent = "";
+
+      if (!id) {
+        msgEl.className = "error";
+        msgEl.textContent = "Select a user first (click Edit).";
+        return;
+      }
+      if (!pwd || !pwd2) {
+        msgEl.className = "error";
+        msgEl.textContent = "Enter password and confirmation.";
+        return;
+      }
+      if (pwd !== pwd2) {
+        msgEl.className = "error";
+        msgEl.textContent = "Passwords do not match.";
+        return;
+      }
+
+      try {
+        const res = await apiFetch(`/users/${id}/password`, {
+          method: "PATCH",
+          body: JSON.stringify({ password: pwd }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msgEl.className = "error";
+          msgEl.textContent = data.error || "Error updating password";
+          return;
+        }
+        msgEl.className = "success";
+        msgEl.textContent = "Password updated.";
+        document.getElementById("resetPassword").value = "";
+        document.getElementById("resetPassword2").value = "";
+      } catch (err) {
+        console.error(err);
+        msgEl.className = "error";
+        msgEl.textContent = "Error updating password";
+      }
+    }
+
+    async function loadUsers() {
+      const tbody = document.getElementById("users-body");
+      const errorEl = document.getElementById("users-error");
+      tbody.innerHTML = "";
+      errorEl.textContent = "";
+
+      try {
+        const res = await apiFetch("/users");
+        const data = await res.json();
+        if (!res.ok) {
+          errorEl.textContent = data.error || "Error loading users";
+          return;
+        }
+        usersCache = Array.isArray(data) ? data : [];
+
+        usersCache.forEach((u) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+              <td>${u.username}</td>
+              <td>${u.role}</td>
+              <td>${u.is_active ? "Yes" : "No"}</td>
+              <td>${u.created_at || ""}</td>
+              <td><button onclick="editUser(${u.id})">Edit</button></td>
+            `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = "Error loading users";
+      }
+    }
+
+    // ---------- AUDIT ----------
+    async function loadAudit() {
+      const el = document.getElementById("audit-log");
+      el.textContent = "Loading...";
+      try {
+        const res = await apiFetch("/audit/logins");
+        const data = await res.json();
+        if (!res.ok) {
+          el.textContent = data.error || "Error loading audit";
+          return;
+        }
+        el.textContent = data
+          .map(
+            (row) =>
+              `${row.created_at}  |  ${row.username}  |  ${row.success ? "SUCCESS" : "FAIL"
+              }  |  ${row.ip_address || ""}`
+          )
+          .join("\n");
+      } catch (err) {
+        console.error(err);
+        el.textContent = "Error loading audit";
+      }
+    }
+
+    // ---------- INIT ----------
+    (function init() {
+      const token = getToken();
+      const user = getUser();
+
+      if (!token || !user) {
+        window.location.href = "/login.html";
+        return;
+      }
+
+      document.getElementById(
+        "user-info"
+      ).textContent = `Logged in as ${user.username.toUpperCase()} (${user.role.toUpperCase()})`;
+
+      makeTableResizable('rooms-table');
+      switchTab("rooms");
+    })();
+  </script>
+</body>
+
+</html>

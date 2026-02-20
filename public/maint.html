@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Maintenance – OOO/OOS & Tasks</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #0f172a;
+      color: white;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .container {
+      padding: 10px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .hidden {
+      display: none;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    input {
+      padding: 8px;
+      margin-bottom: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    button {
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      border-radius: 999px;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      padding: 10px 18px;
+      width: 100%;
+    }
+    .btn-logout {
+      background: #b91c1c;
+      color: white;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .top-bar {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      margin-bottom:8px;
+    }
+    .small-text {
+      font-size: 12px;
+      color: #4b5563;
+    }
+    .msg {
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .badge {
+      display:inline-block;
+      padding: 2px 8px;
+      border-radius:999px;
+      font-size:12px;
+      background:#e5e7eb;
+      color:#374151;
+      margin-right:4px;
+    }
+    .section-title {
+      margin:4px 0;
+      font-size:15px;
+      font-weight:bold;
+    }
+    .status-pill {
+      display:inline-block;
+      padding:2px 8px;
+      border-radius:999px;
+      font-size:12px;
+    }
+    .status-OOO { background:#fef3c7; color:#92400e; }
+    .status-OOS { background:#f3e8ff; color:#6b21a8; }
+    .status-VD { background:#dcfce7; color:#166534; }
+    .status-VC { background:#dbeafe; color:#1d4ed8; }
+    .status-OC { background:#fee2e2; color:#b91c1c; }
+    .status-OD { background:#e5e7eb; color:#374151; }
+
+    .room-card-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:4px;
+    }
+    .room-title {
+      font-size:16px;
+      font-weight:bold;
+    }
+    .room-sub {
+      font-size:12px;
+      color:#4b5563;
+    }
+    .btn-room-row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:6px;
+    }
+    .btn-room {
+      padding:8px 10px;
+      font-size:13px;
+      font-weight:bold;
+    }
+    .btn-back-service {
+      background:#22c55e;
+      color:#064e3b;
+    }
+    .btn-mark-vd {
+      background:#f97316;
+      color:#7c2d12;
+    }
+
+    .task-card {
+      border:1px solid #e5e7eb;
+      border-radius:8px;
+      padding:8px;
+      margin-bottom:6px;
+      background:#f9fafb;
+    }
+    .task-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:6px;
+      margin-bottom:4px;
+    }
+    .task-title {
+      font-size:14px;
+      font-weight:bold;
+    }
+    .task-tags {
+      font-size:11px;
+      color:#4b5563;
+    }
+    .task-actions {
+      display:flex;
+      gap:4px;
+      margin-top:4px;
+      flex-wrap:wrap;
+    }
+    .btn-task {
+      padding:6px 10px;
+      font-size:12px;
+      font-weight:bold;
+    }
+    .btn-start {
+      background:#eab308;
+      color:#78350f;
+    }
+    .btn-done {
+      background:#22c55e;
+      color:#064e3b;
+    }
+    .btn-open {
+      background:#e5e7eb;
+      color:#111827;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Maintenance – OOO/OOS & Tasks</h2>
+  </header>
+
+  <div class="container">
+
+    <!-- LOGIN CARD -->
+    <div id="loginCard" class="card">
+      <h3 style="margin-top:0;">Login</h3>
+      <label for="username">Username</label>
+      <input id="username" type="text" autocomplete="username" />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" />
+
+      <button id="loginBtn" class="btn-primary">Login</button>
+      <p id="loginMessage" class="msg" style="color:red;"></p>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div id="maintCard" class="card hidden">
+      <div class="top-bar">
+        <div>
+          <div id="welcomeText" style="font-size:14px;"></div>
+          <div id="summaryText" class="small-text"></div>
+        </div>
+        <div>
+          <button id="refreshBtn" class="btn-primary" style="padding:6px 10px; font-size:13px; width:auto;">Refresh</button>
+          <button id="logoutBtn" class="btn-logout" type="button" style="margin-left:4px;">Logout</button>
+        </div>
+      </div>
+
+      <!-- OOO/OOS ROOMS -->
+      <div style="margin-top:4px;">
+        <div class="section-title">Out of Order / Out of Service</div>
+        <p class="small-text">Rooms currently marked OOO or OOS.</p>
+        <p id="roomsMessage" class="msg" style="color:red;"></p>
+        <div id="oooList"></div>
+      </div>
+
+      <!-- MAINTENANCE TASKS -->
+      <div style="margin-top:10px; border-top:1px solid #e5e7eb; padding-top:8px;">
+        <div class="section-title">Maintenance Tasks (Open / In Progress)</div>
+        <p class="small-text">Tasks of type MAINT that are not done or cancelled.</p>
+        <p id="tasksMessage" class="msg" style="color:red;"></p>
+        <div id="tasksList"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let authToken = null;
+    let currentUser = null;
+    let roomsCache = [];
+    let tasksCache = [];
+
+    const loginCard = document.getElementById('loginCard');
+    const maintCard = document.getElementById('maintCard');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginMessage = document.getElementById('loginMessage');
+    const roomsMessage = document.getElementById('roomsMessage');
+    const tasksMessage = document.getElementById('tasksMessage');
+    const oooList = document.getElementById('oooList');
+    const tasksList = document.getElementById('tasksList');
+    const welcomeText = document.getElementById('welcomeText');
+    const summaryText = document.getElementById('summaryText');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    loginBtn.addEventListener('click', doLogin);
+    refreshBtn.addEventListener('click', loadData);
+    logoutBtn.addEventListener('click', () => {
+      authToken = null;
+      currentUser = null;
+      roomsCache = [];
+      tasksCache = [];
+      oooList.innerHTML = '';
+      tasksList.innerHTML = '';
+      roomsMessage.textContent = '';
+      tasksMessage.textContent = '';
+      summaryText.innerHTML = '';
+      loginMessage.textContent = '';
+      document.getElementById('password').value = '';
+      maintCard.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+    });
+
+    async function doLogin() {
+      loginMessage.textContent = '';
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      if (!username || !password) {
+        loginMessage.textContent = 'Enter username and password.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          loginMessage.textContent = data.error || 'Login failed';
+          return;
+        }
+
+        authToken = data.token;
+        currentUser = data.user;
+
+        welcomeText.textContent = `Hi ${currentUser.username}`;
+        loginCard.classList.add('hidden');
+        maintCard.classList.remove('hidden');
+        loadData();
+      } catch (err) {
+        console.error('Login error', err);
+        loginMessage.textContent = 'Error contacting server.';
+      }
+    }
+
+    async function loadData() {
+      if (!authToken) {
+        roomsMessage.textContent = 'Not logged in.';
+        tasksMessage.textContent = 'Not logged in.';
+        return;
+      }
+
+      roomsMessage.textContent = '';
+      tasksMessage.textContent = '';
+      oooList.innerHTML = '';
+      tasksList.innerHTML = '';
+
+      try {
+        const [roomsRes, tasksRes] = await Promise.all([
+          fetch('/rooms', {
+            headers: { 'Authorization': 'Bearer ' + authToken }
+          }),
+          fetch('/tasks?type=MAINT', {
+            headers: { 'Authorization': 'Bearer ' + authToken }
+          })
+        ]);
+
+        if (!roomsRes.ok) {
+          const data = await roomsRes.json().catch(() => ({}));
+          roomsMessage.textContent = data.error || 'Error loading rooms';
+          return;
+        }
+        if (!tasksRes.ok) {
+          const data = await tasksRes.json().catch(() => ({}));
+          tasksMessage.textContent = data.error || 'Error loading tasks';
+          return;
+        }
+
+        const rooms = await roomsRes.json();
+        const tasks = await tasksRes.json();
+
+        roomsCache = rooms;
+        tasksCache = tasks;
+
+        renderSummary();
+        renderOOORooms();
+        renderMaintTasks();
+
+      } catch (err) {
+        console.error('Load data error', err);
+        roomsMessage.textContent = 'Error contacting server.';
+        tasksMessage.textContent = 'Error contacting server.';
+      }
+    }
+
+    function renderSummary() {
+      if (!roomsCache) {
+        summaryText.innerHTML = '';
+        return;
+      }
+      const ooo = roomsCache.filter(r => (r.current_status || '').toUpperCase() === 'OOO').length;
+      const oos = roomsCache.filter(r => (r.current_status || '').toUpperCase() === 'OOS').length;
+
+      const openTasks = tasksCache.filter(t => {
+        const s = (t.status || '').toUpperCase();
+        const tp = (t.type || '').toUpperCase();
+        return tp === 'MAINT' && (s === 'OPEN' || s === 'IN_PROGRESS');
+      }).length;
+
+      summaryText.innerHTML = `
+        <span class="badge">OOO: ${ooo}</span>
+        <span class="badge">OOS: ${oos}</span>
+        <span class="badge">Active tasks: ${openTasks}</span>
+      `;
+    }
+
+    function renderOOORooms() {
+      oooList.innerHTML = '';
+
+      if (!roomsCache || roomsCache.length === 0) {
+        oooList.innerHTML = '<p class="small-text">No rooms found.</p>';
+        return;
+      }
+
+      const list = roomsCache.filter(r => {
+        const code = (r.current_status || '').toUpperCase();
+        return code === 'OOO' || code === 'OOS';
+      });
+
+      if (list.length === 0) {
+        oooList.innerHTML = '<p class="small-text">No rooms currently marked OOO or OOS.</p>';
+        return;
+      }
+
+      for (const room of list) {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const code = (room.current_status || '').toUpperCase();
+        const statusClass = 'status-' + code;
+
+        const typeText = room.room_type ? room.room_type : '';
+        const floorText = (room.floor !== null && room.floor !== undefined) ? `Floor ${room.floor}` : '';
+        const extra = [typeText, floorText].filter(Boolean).join(' · ');
+
+        card.innerHTML = `
+          <div class="room-card-header">
+            <div>
+              <div class="room-title">${room.room_number}</div>
+              <div class="room-sub">${extra}</div>
+            </div>
+            <div>
+              <span class="status-pill ${statusClass}">${code}</span>
+            </div>
+          </div>
+          <div class="btn-room-row">
+            <button class="btn-room btn-back-service" onclick="setRoomStatus(${room.id}, 'VC')">
+              Back in service (VC)
+            </button>
+            <button class="btn-room btn-mark-vd" onclick="setRoomStatus(${room.id}, 'VD')">
+              Mark VD (Dirty)
+            </button>
+          </div>
+        `;
+        oooList.appendChild(card);
+      }
+    }
+
+    function renderMaintTasks() {
+      tasksList.innerHTML = '';
+
+      if (!tasksCache) {
+        tasksList.innerHTML = '<p class="small-text">No tasks found.</p>';
+        return;
+      }
+
+      const list = tasksCache.filter(t => {
+        const s = (t.status || '').toUpperCase();
+        const tp = (t.type || '').toUpperCase();
+        return tp === 'MAINT' && (s === 'OPEN' || s === 'IN_PROGRESS');
+      });
+
+      if (list.length === 0) {
+        tasksList.innerHTML = '<p class="small-text">No open maintenance tasks.</p>';
+        return;
+      }
+
+      for (const t of list) {
+        const div = document.createElement('div');
+        div.className = 'task-card';
+
+        const roomLabel = t.room_number ? `Room ${t.room_number}` : 'No room';
+        const status = (t.status || '').toUpperCase();
+        const priority = (t.priority || '').toUpperCase();
+        const created = t.created_at ? String(t.created_at).replace('T',' ').substring(0,19) : '';
+
+        div.innerHTML = `
+          <div class="task-header">
+            <div>
+              <div class="task-title">${t.title}</div>
+              <div class="task-tags">
+                ${roomLabel} • Priority: ${priority} • Status: ${status}
+                ${created ? ' • ' + created : ''}
+              </div>
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="btn-task btn-open" onclick="setTaskStatus(${t.id}, 'OPEN')">Set OPEN</button>
+            <button class="btn-task btn-start" onclick="setTaskStatus(${t.id}, 'IN_PROGRESS')">Start</button>
+            <button class="btn-task btn-done" onclick="setTaskStatus(${t.id}, 'DONE')">Done</button>
+          </div>
+        `;
+        tasksList.appendChild(div);
+      }
+    }
+
+    async function setRoomStatus(roomId, newStatus) {
+      if (!authToken) {
+        alert('Not logged in.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/rooms/${roomId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + authToken
+          },
+          body: JSON.stringify({
+            newStatus,
+            isInspected: null,
+            note: 'Updated from maintenance mobile screen'
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          alert(data.error || 'Error updating room');
+          return;
+        }
+
+        await loadData();
+      } catch (err) {
+        console.error('Update room error', err);
+        alert('Error contacting server.');
+      }
+    }
+    window.setRoomStatus = setRoomStatus;
+
+    async function setTaskStatus(taskId, newStatus) {
+      if (!authToken) {
+        alert('Not logged in.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/tasks/${taskId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + authToken
+          },
+          body: JSON.stringify({ status: newStatus })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          alert(data.error || 'Error updating task');
+          return;
+        }
+
+        await loadData();
+      } catch (err) {
+        console.error('Update task error', err);
+        alert('Error contacting server.');
+      }
+    }
+    window.setTaskStatus = setTaskStatus;
+  </script>
+</body>
+</html>

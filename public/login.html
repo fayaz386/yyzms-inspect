@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hotel HK Login</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+      }
+      .card {
+        background: white;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        width: 320px;
+      }
+      h1 {
+        margin-top: 0;
+        font-size: 20px;
+        margin-bottom: 8px;
+      }
+      .small {
+        font-size: 12px;
+        color: #4b5563;
+        margin-bottom: 16px;
+      }
+      .form-group {
+        margin-bottom: 12px;
+      }
+      label {
+        font-size: 12px;
+        display: block;
+        margin-bottom: 2px;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 8px;
+        font-size: 13px;
+      }
+      button {
+        width: 100%;
+        padding: 8px;
+        margin-top: 8px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .error {
+        color: #b91c1c;
+        font-size: 12px;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Hotel HK</h1>
+      <div class="small">Admin / Staff Login</div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" type="text" autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button type="submit">Login</button>
+        <div id="login-error" class="error"></div>
+      </form>
+    </div>
+
+    <script>
+      const form = document.getElementById("loginForm");
+      const errEl = document.getElementById("login-error");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errEl.textContent = "";
+
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!username || !password) {
+          errEl.textContent = "Enter username and password.";
+          return;
+        }
+
+        try {
+          const res = await fetch("/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const text = await res.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch {
+            data = text;
+          }
+
+          if (!res.ok) {
+            if (typeof data === "string") {
+              errEl.textContent = "Login failed: " + data;
+            } else {
+              errEl.textContent = data.error || "Login failed.";
+            }
+            return;
+          }
+
+          const token = data.token;
+          const user = data.user;
+
+          if (!token || !user) {
+            errEl.textContent = "Login response missing token/user.";
+            return;
+          }
+
+          localStorage.setItem("token", token);
+          localStorage.setItem("user", JSON.stringify(user));
+
+          window.location.href = "/"; // go to dashboard
+        } catch (err) {
+          console.error("Login error:", err);
+          errEl.textContent = "Login error.";
+        }
+      });
+
+      // allow Enter key if browser somehow bypasses submit
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          form.requestSubmit();
+        }
+      });
+    </script>
+  </body>
+</html>
